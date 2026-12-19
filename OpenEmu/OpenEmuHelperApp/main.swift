@@ -25,6 +25,12 @@
 import Foundation
 import OpenEmuKit
 
+// A launch check has no game or XPC service to connect to.
+if ProcessInfo.processInfo.environment["OE_LAUNCH_TEST"] == "1" {
+    print("OpenEmuHelperApp reached main")
+    exit(EXIT_SUCCESS)
+}
+
 if let wait = ProcessInfo.processInfo.environment["OE_HELPER_WAIT_FOR_DEBUGGER"] as? NSString, wait.boolValue {
     XPCDebugSupport.waitForDebugger(until: .distantFuture)
 }

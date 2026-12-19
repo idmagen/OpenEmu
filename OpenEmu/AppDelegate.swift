@@ -115,6 +115,12 @@ class AppDelegate: NSObject {
     var startupQueue = [StartupQueueClosure]()
     
     override init() {
+        // Exercise dyld and the main storyboard without opening a user library,
+        // starting updates or requesting Input Monitoring on the test machine.
+        if ProcessInfo.processInfo.environment["OE_LAUNCH_TEST"] == "1" {
+            print("OpenEmu reached AppDelegate")
+            exit(EXIT_SUCCESS)
+        }
         
         super.init()
 

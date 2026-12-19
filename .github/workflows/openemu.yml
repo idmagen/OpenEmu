@@ -7,6 +7,29 @@ on:
   workflow_dispatch:
 
 jobs:
+  native-launch:
+    name: Test native launch on Apple silicon
+    runs-on: xcode-27
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Fetch app dependencies
+        run: git submodule update --init --recursive OpenEmu-SDK OpenEmuKit OpenEmu-Shaders
+      - name: Ensure Metal compiler is available
+        run: xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+      - name: Build the arm64 release
+        run: |
+          xcodebuild -workspace OpenEmu.xcworkspace -scheme OpenEmu -configuration Release \
+            -destination 'platform=macOS,arch=arm64' -derivedDataPath DerivedData \
+            ARCHS=arm64 MACOSX_DEPLOYMENT_TARGET=12.0 CLANG_ENABLE_EXPLICIT_MODULES=NO build
+      - name: Test the standalone bundle outside the build products directory
+        run: |
+          ditto --norsrc --noextattr DerivedData/Build/Products/Release/OpenEmu.app "$RUNNER_TEMP/OpenEmu.app"
+          python3 Scripts/test-launch.py "$RUNNER_TEMP/OpenEmu.app"
+
   build:
     name: Build OpenEmu
     runs-on: macos-13
